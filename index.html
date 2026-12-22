@@ -12,7 +12,7 @@ main{max-width:40rem;margin:auto;padding:16px 16px 96px}
 h1{font-size:1.7rem;line-height:1.2;margin:12px 0}h2{font-size:1.15rem;margin:24px 0 8px}
 input,select,textarea,button{font:inherit;color:inherit;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:10px 12px;min-width:0}
 button{cursor:pointer}.p{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
-textarea{width:100%;min-height:8rem}form,.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}form input{flex:1 1 9rem}
+textarea{width:100%;min-height:8rem}form,.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}form input{flex:1 1 9rem}form label{flex:1 1 9rem;color:var(--mut);font-size:.85rem}form label input{display:block;width:100%;min-height:46px}
 .it{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.it div{flex:1;overflow-wrap:anywhere}
 .it input{width:22px;height:22px;accent-color:var(--acc)}.done b{text-decoration:line-through;color:var(--mut)}
 small,.mut{color:var(--mut)}small{display:block}.late{color:var(--late);font-weight:600}
@@ -34,17 +34,17 @@ const T={'Angebot':k=>`Hallo ${k},\n\nvielen Dank für Ihre Anfrage. Gern biete 
 'Zahlungserinnerung':k=>`Hallo ${k},\n\nzur Rechnung Nr. ___ konnte ich noch keinen Zahlungseingang feststellen. Bitte überweisen Sie den Betrag bis zum ___.\n\nViele Grüße`};
 const due=t=>!t.d?'ohne Termin':t.d===day()?'Heute':t.d===day(1)?'Morgen':(t.d<day()&&!t.x?'Überfällig, ':'')+t.d.split('-').reverse().join('.');
 const list=a=>a.map(t=>{const i=S.tasks.indexOf(t);return `<div class="it ${t.x?'done':''}"><input type="checkbox" data-c="${i}" ${t.x?'checked':''} aria-label="erledigt"><div><b>${esc(t.t)}</b><small class="${!t.x&&t.d&&t.d<day()?'late':''}">${due(t)}</small></div><button data-del="${i}" aria-label="Aufgabe löschen">✕</button></div>`}).join('')||'<p class="mut">Nichts offen. Trag unten deine nächste Aufgabe ein.</p>';
-const add=`<form id="ft"><input name="t" placeholder="Neue Aufgabe" required><input name="d" type="date" aria-label="Fällig am"><button class="p">Hinzufügen</button></form>`;
+const add=`<form id="ft"><input name="t" placeholder="Neue Aufgabe" required><label>Fällig am<input name="d" type="date"></label><button class="p">Hinzufügen</button></form>`;
 const open=()=>S.tasks.filter(t=>!t.x).sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'));
 function render(){
 let h='';
 if(view==='start'){const o=open(),n=o.filter(t=>t.d&&t.d<=day()).length;
-h=`<h1>${n?`${n} ${n>1?'Aufgaben sind':'Aufgabe ist'} heute dran.`:'Für heute ist nichts fällig.'}</h1><p class="mut">${o.length} offen, ${S.tasks.length-o.length} erledigt</p><button class="p" data-plan>Tag mit KI planen</button><h2>Als Nächstes</h2>${list(o.slice(0,4))}${add}<h2>Du testest die App?</h2><p>Probier drei Dinge aus: eine Aufgabe anlegen, einen Kunden speichern und eine Textvorlage kopieren. Dann füll das Feedback aus, kopiere es und schick es der Person, die dich eingeladen hat.</p><textarea id="fb" aria-label="Feedback">${esc(S.fb??'Mein Beruf: \nDas war hilfreich: \nHier habe ich gehakt: \nDas fehlt mir: \nWürde ich monatlich bezahlen (ja/nein, wie viel): ')}</textarea><button class="p" data-copy="fb">Feedback kopieren</button>`}
+h=`<h1>${n?`${n} ${n>1?'Aufgaben sind':'Aufgabe ist'} heute dran.`:'Für heute ist nichts fällig.'}</h1><p class="mut">${o.length} offen, ${S.tasks.length-o.length} erledigt</p>${window.claude?'<button class="p" data-plan>Tag mit KI planen</button>':''}<h2>Als Nächstes</h2>${list(o.slice(0,4))}${add}<h2>Du testest die App?</h2><p>Probier drei Dinge aus: eine Aufgabe anlegen, einen Kunden speichern und eine Textvorlage kopieren. Dann füll das Feedback aus, kopiere es und schick es der Person, die dich eingeladen hat.</p><textarea id="fb" aria-label="Feedback">${esc(S.fb??'Mein Beruf: \nDas war hilfreich: \nHier habe ich gehakt: \nDas fehlt mir: \nWürde ich monatlich bezahlen (ja/nein, wie viel): ')}</textarea><button class="p" data-copy="fb">Feedback kopieren</button>`}
 if(view==='tasks')h=`<h1>Aufgaben</h1>${add}${list(open())}<h2>Erledigt</h2>${list(S.tasks.filter(t=>t.x))}`;
 if(view==='ki')h=`<h1>Wobei kann ich helfen?</h1><textarea id="q" placeholder="z. B. Antworte freundlich auf eine Terminabsage">${esc(draft)}</textarea><div class="row"><button class="p" data-ask ${busy||!sample?'disabled':''}>Fragen</button><button data-copy="out">Antwort kopieren</button></div>${sample?'':'<p class="mut">Der Assistent ist in dieser Ansicht nicht verfügbar.</p>'}<div id="out">${esc(answer)}</div>`;
 if(view==='kunden')h=`<h1>Kunden & Texte</h1>${S.kunden.map((k,i)=>`<div class="it"><div><b>${esc(k.n)}</b><small>${esc(k.i)}</small></div><button data-k="${i}" aria-label="Kunde löschen">✕</button></div>`).join('')}<form id="fk"><input name="n" placeholder="Name" required><input name="i" placeholder="Notiz"><button class="p">Kunde speichern</button></form><h2>Textvorlage</h2><div class="row"><select id="sk" aria-label="Kunde">${S.kunden.map(k=>`<option>${esc(k.n)}</option>`).join('')}</select>${Object.keys(T).map(x=>`<button data-tpl="${x}">${x}</button>`).join('')}</div><textarea id="tx" aria-label="Text">${esc(draft)}</textarea><button data-copy="tx">Text kopieren</button>`;
 $('#m').innerHTML=h;
-$('#n').innerHTML=Object.entries(V).map(([k,v])=>`<button data-v="${k}" ${k===view?'aria-current="page"':''}>${v}</button>`).join('');
+$('#n').innerHTML=Object.entries(V).filter(([k])=>k!=='ki'||window.claude).map(([k,v])=>`<button data-v="${k}" ${k===view?'aria-current="page"':''}>${v}</button>`).join('');
 }
 async function ask(){
 const q=$('#q').value.trim();if(!q||!sample)return;draft=q;busy=true;answer='Ich denke nach …';render();

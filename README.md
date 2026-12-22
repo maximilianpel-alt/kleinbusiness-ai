@@ -15,7 +15,7 @@ KleinBusiness AI ist ein digitales Büro für Selbstständige und kleine Unterne
 ## Aufbau der App
 - **Übersicht:** Zahl der heute fälligen Aufgaben, die nächsten Aufgaben, Schnellzugang zur KI-Tagesplanung, Testbereich mit Feedback-Vorlage.
 - **Aufgaben:** anlegen mit Fälligkeitsdatum, abhaken, löschen. Überfällige werden markiert.
-- **Assistent:** Textfeld, Frage an die KI, Antwort kopieren. Die Funktion hängt an der Schnittstelle `claude.use("sample")` der Claude-Umgebung. Außerhalb davon ist der Assistent deaktiviert und zeigt einen Hinweis. Wer die App woanders hostet, muss diesen Teil durch einen eigenen KI-Aufruf ersetzen.
+- **Assistent:** Textfeld, Frage an die KI, Antwort kopieren. Die Funktion hängt an der Schnittstelle `claude.use("sample")` der Claude-Umgebung. Außerhalb davon sind Assistent und KI-Tagesplanung ausgeblendet. Wer die App woanders hostet, muss diesen Teil durch einen eigenen KI-Aufruf ersetzen.
 - **Kunden:** Kunden mit Notiz speichern, Textvorlagen (Angebot, Nachfassen, Zahlungserinnerung) füllen und kopieren.
 - **Daten:** Alles liegt im `localStorage` des Browsers unter dem Schlüssel `kb`. Es gibt keinen Server und kein Konto.
 
@@ -30,3 +30,4 @@ KleinBusiness AI ist ein digitales Büro für Selbstständige und kleine Unterne
 
 ## Änderungsprotokoll
 - 2026-12-22: Erste Version mit Übersicht, Aufgaben, Assistent, Kunden und Testbereich (Claude)
+- 2026-12-22: KI-Funktionen außerhalb von Claude ausgeblendet, Datumsfeld beschriftet (Claude)
