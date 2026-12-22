@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KleinBusiness AI</title>
+<meta name="claude:search" content="Digitales Büro für Kleinunternehmen: Aufgaben mit Fälligkeit, Kundenliste, Textvorlagen und KI-Assistent. Ruhiges grünes Design für das Handy.">
+<style>
+:root{color-scheme:light;--bg:#f5f6f2;--card:#fff;--ink:#263830;--mut:#66736c;--line:#e2e6e0;--acc:#386650;--on:#fff;--soft:#e9efe8;--late:#a4471f;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#141b18;--card:#1d2723;--ink:#e8eee9;--mut:#a3b0a9;--line:#33413a;--acc:#9cc7ac;--on:#14241c;--soft:#283830;--late:#f0a17c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141b18;--card:#1d2723;--ink:#e8eee9;--mut:#a3b0a9;--line:#33413a;--acc:#9cc7ac;--on:#14241c;--soft:#283830;--late:#f0a17c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:40rem;margin:auto;padding:16px 16px 96px}
+h1{font-size:1.7rem;line-height:1.2;margin:12px 0}h2{font-size:1.15rem;margin:24px 0 8px}
+input,select,textarea,button{font:inherit;color:inherit;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:10px 12px;min-width:0}
+button{cursor:pointer}.p{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
+textarea{width:100%;min-height:8rem}form,.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}form input{flex:1 1 9rem}
+.it{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.it div{flex:1;overflow-wrap:anywhere}
+.it input{width:22px;height:22px;accent-color:var(--acc)}.done b{text-decoration:line-through;color:var(--mut)}
+small,.mut{color:var(--mut)}small{display:block}.late{color:var(--late);font-weight:600}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{flex:1;border:0;border-radius:0;font-size:.85rem;color:var(--mut)}nav [aria-current]{color:var(--acc);font-weight:700;background:var(--soft)}
+#out{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:12px}#out:empty{display:none}
+</style></head><body><main id="m"></main><nav id="n"></nav>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv')};
+let S={tasks:[{t:'Angebot für Müller GmbH nachfassen',d:day(),x:false},{t:'Belege für Buchhaltung sortieren',d:day(1),x:false}],kunden:[{n:'Müller GmbH',i:'Angebot offen'}]};
+try{S=JSON.parse(localStorage.kb)||S}catch(e){}
+const save=()=>{try{localStorage.kb=JSON.stringify(S)}catch(e){}};
+let view='start',draft='',answer='',busy=false,sample;
+const V={start:'Übersicht',ki:'Assistent',tasks:'Aufgaben',kunden:'Kunden'};
+const T={'Angebot':k=>`Hallo ${k},\n\nvielen Dank für Ihre Anfrage. Gern biete ich Ihnen Folgendes an:\n\nLeistung: \nPreis: \nGültig bis: \n\nViele Grüße`,
+'Nachfassen':k=>`Hallo ${k},\n\nich wollte kurz nachfragen, ob Sie zu meinem Angebot noch Fragen haben.\n\nViele Grüße`,
+'Zahlungserinnerung':k=>`Hallo ${k},\n\nzur Rechnung Nr. ___ konnte ich noch keinen Zahlungseingang feststellen. Bitte überweisen Sie den Betrag bis zum ___.\n\nViele Grüße`};
+const due=t=>!t.d?'ohne Termin':t.d===day()?'Heute':t.d===day(1)?'Morgen':(t.d<day()&&!t.x?'Überfällig, ':'')+t.d.split('-').reverse().join('.');
+const list=a=>a.map(t=>{const i=S.tasks.indexOf(t);return `<div class="it ${t.x?'done':''}"><input type="checkbox" data-c="${i}" ${t.x?'checked':''} aria-label="erledigt"><div><b>${esc(t.t)}</b><small class="${!t.x&&t.d&&t.d<day()?'late':''}">${due(t)}</small></div><button data-del="${i}" aria-label="Aufgabe löschen">✕</button></div>`}).join('')||'<p class="mut">Nichts offen. Trag unten deine nächste Aufgabe ein.</p>';
+const add=`<form id="ft"><input name="t" placeholder="Neue Aufgabe" required><input name="d" type="date" aria-label="Fällig am"><button class="p">Hinzufügen</button></form>`;
+const open=()=>S.tasks.filter(t=>!t.x).sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'));
+function render(){
+let h='';
+if(view==='start'){const o=open(),n=o.filter(t=>t.d&&t.d<=day()).length;
+h=`<h1>${n?`${n} ${n>1?'Aufgaben sind':'Aufgabe ist'} heute dran.`:'Für heute ist nichts fällig.'}</h1><p class="mut">${o.length} offen, ${S.tasks.length-o.length} erledigt</p><button class="p" data-plan>Tag mit KI planen</button><h2>Als Nächstes</h2>${list(o.slice(0,4))}${add}<h2>Du testest die App?</h2><p>Probier drei Dinge aus: eine Aufgabe anlegen, einen Kunden speichern und eine Textvorlage kopieren. Dann füll das Feedback aus, kopiere es und schick es der Person, die dich eingeladen hat.</p><textarea id="fb" aria-label="Feedback">${esc(S.fb??'Mein Beruf: \nDas war hilfreich: \nHier habe ich gehakt: \nDas fehlt mir: \nWürde ich monatlich bezahlen (ja/nein, wie viel): ')}</textarea><button class="p" data-copy="fb">Feedback kopieren</button>`}
+if(view==='tasks')h=`<h1>Aufgaben</h1>${add}${list(open())}<h2>Erledigt</h2>${list(S.tasks.filter(t=>t.x))}`;
+if(view==='ki')h=`<h1>Wobei kann ich helfen?</h1><textarea id="q" placeholder="z. B. Antworte freundlich auf eine Terminabsage">${esc(draft)}</textarea><div class="row"><button class="p" data-ask ${busy||!sample?'disabled':''}>Fragen</button><button data-copy="out">Antwort kopieren</button></div>${sample?'':'<p class="mut">Der Assistent ist in dieser Ansicht nicht verfügbar.</p>'}<div id="out">${esc(answer)}</div>`;
+if(view==='kunden')h=`<h1>Kunden & Texte</h1>${S.kunden.map((k,i)=>`<div class="it"><div><b>${esc(k.n)}</b><small>${esc(k.i)}</small></div><button data-k="${i}" aria-label="Kunde löschen">✕</button></div>`).join('')}<form id="fk"><input name="n" placeholder="Name" required><input name="i" placeholder="Notiz"><button class="p">Kunde speichern</button></form><h2>Textvorlage</h2><div class="row"><select id="sk" aria-label="Kunde">${S.kunden.map(k=>`<option>${esc(k.n)}</option>`).join('')}</select>${Object.keys(T).map(x=>`<button data-tpl="${x}">${x}</button>`).join('')}</div><textarea id="tx" aria-label="Text">${esc(draft)}</textarea><button data-copy="tx">Text kopieren</button>`;
+$('#m').innerHTML=h;
+$('#n').innerHTML=Object.entries(V).map(([k,v])=>`<button data-v="${k}" ${k===view?'aria-current="page"':''}>${v}</button>`).join('');
+}
+async function ask(){
+const q=$('#q').value.trim();if(!q||!sample)return;draft=q;busy=true;answer='Ich denke nach …';render();
+const show=t=>{answer=t;const o=$('#out');if(o)o.textContent=t};
+try{await sample(`Du hilfst einem deutschen Kleinunternehmen. Antworte knapp, in Deutsch, ohne Markdown. Heute: ${day()}.\n\n${q}`,{onText:x=>show(x.text),cache:false})}
+catch(e){show('Das hat nicht geklappt. Versuch es in einem Moment noch einmal.')}
+busy=false;if(view==='ki')render();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button,input');if(!b)return;const d=b.dataset;
+if(d.v){view=d.v;draft='';render()}
+else if(d.c){S.tasks[d.c].x=b.checked;save();render()}
+else if(d.del){S.tasks.splice(d.del,1);save();render()}
+else if(d.k){S.kunden.splice(d.k,1);save();render()}
+else if('plan'in d){view='ki';answer='';draft='Plane meinen Tag nach Priorität. Offene Aufgaben: '+open().map(t=>`${t.t} (${due(t)})`).join('; ');render()}
+else if('ask'in d)ask();
+else if(d.tpl)$('#tx').value=draft=T[d.tpl]($('#sk').value||'zusammen');
+else if(d.copy){const el=$('#'+d.copy);navigator.clipboard?.writeText(el.value??el.textContent).then(()=>b.textContent='Kopiert').catch(()=>b.textContent='Bitte manuell markieren')}
+});
+document.addEventListener('input',e=>{if(e.target.id==='fb'){S.fb=e.target.value;save()}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+if(e.target.id==='ft')S.tasks.push({t:f.t,d:f.d,x:false});else S.kunden.push({n:f.n,i:f.i});save();render()});
+render();
+window.claude?.use('sample').then(s=>{sample=s;if(view==='ki'){draft=$('#q').value;render()}});
+</script></body></html>
